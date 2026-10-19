@@ -167,16 +167,24 @@ say "Wiring the Claude Code SessionStart hooks (token refresh + 30-day update ch
 mkdir -p "$(dirname "$SETTINGS")"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 ENSURE="$ENSURE" UPDATER="$UPDATER" python3 - "$SETTINGS" <<'PY'
-import json, os, sys
+import json, os, shutil, sys
 path = sys.argv[1]
 # (marker-substring, command) pairs — each added once if not already present
 wanted = [
     ("lark-cli-ensure-auth",  f'"{os.environ["ENSURE"]}" --quiet'),
     ("lark-cli-check-update", f'"{os.environ["UPDATER"]}" --quiet'),
 ]
+# Never rewrite a settings file we can't parse: that would wipe the user's
+# permissions, env and other hooks. Stop and let them fix it instead.
 with open(path) as f:
-    try: data = json.load(f)
-    except Exception: data = {}
+    raw = f.read()
+try:
+    data = json.loads(raw) if raw.strip() else {}
+except ValueError as e:
+    sys.exit(f"{path} is not valid JSON ({e}). Fix it, then re-run this installer. Nothing was changed.")
+if not isinstance(data, dict) or not isinstance(data.get("hooks", {}), dict):
+    sys.exit(f"{path} has an unexpected shape. Add the hooks by hand or fix the file, then re-run.")
+shutil.copyfile(path, path + ".bak")
 hooks = data.setdefault("hooks", {})
 ss = hooks.setdefault("SessionStart", [])
 added = []
