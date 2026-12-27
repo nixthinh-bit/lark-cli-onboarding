@@ -63,12 +63,12 @@ lark-cli-setup/
   - Or reuse an existing team app: ask an admin for the App ID + App Secret, or create one
     at https://open.feishu.cn (or https://open.larksuite.com)
 - The login has to carry a refresh_token, otherwise durable auto-refresh is impossible.
-  `auth login --recommend` asks for `offline_access`; a hand-made app can also enable
-  **"long-lived refresh_token"** in its console Security Settings. Either way the refresh
-  window is about 7 days, rolling.
+  A hand-made app must have **"Refresh user_access_token"** turned on in its console Security
+  Settings **and a new app version published** afterwards; requesting `offline_access` alone
+  isn't enough. The refresh window is about 7 days, rolling.
 
 ## Troubleshooting
 
-- Token keeps expiring → confirm the app has refresh_token enabled
+- Token keeps expiring → confirm "Refresh user_access_token" is on in the app's Security Settings and that a version was published since, then log in again
 - `permission denied` → follow the "Troubleshooting insufficient permissions" section in SKILL.md
 - `lark-cli` not found → check `which lark-cli`; if needed, add the relevant bin directory (`~/.npm-global/bin`, `$(npm config get prefix)/bin`, `/opt/homebrew/bin`, or `~/.local/bin`) to PATH

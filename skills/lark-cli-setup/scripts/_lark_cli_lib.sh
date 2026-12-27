@@ -26,6 +26,12 @@ lark_cli_resolve_path() {
   export PATH
 }
 
+# Succeed if Lark's official skill pack is installed globally, in either layout
+# (`separate` = one folder per skill, `suite` = a single lark-suite folder).
+lark_cli_has_skill_pack() {
+  [ -e "$HOME/.claude/skills/lark-base" ] || [ -e "$HOME/.claude/skills/lark-suite" ]
+}
+
 # Print the user's tokenStatus ("valid" / "needs_refresh" / "expired" /
 # "unknown"). Reads the new nested shape (lark-cli >= 1.0.5x:
 # .identities.user.tokenStatus) and falls back to the old top-level
