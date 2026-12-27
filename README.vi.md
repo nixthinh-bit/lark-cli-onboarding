@@ -1,40 +1,106 @@
-# lark-cli-onboarding
+# Kết nối Claude với Lark
 
 [English](./README.md) | **Tiếng Việt**
 
-> **Dán một câu vào Claude Code → làm theo hướng dẫn → điều khiển được Lark/Feishu bằng lời nói.**
+> Nói với Claude bằng câu bình thường, Claude làm việc trên Lark/Feishu giúp bạn. Không cần biết lập trình.
 
 ![status](https://img.shields.io/badge/status-active-brightgreen)
-![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-blue)
+![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20(WSL)-blue)
 ![license](https://img.shields.io/badge/license-MIT-yellow)
 
-Bộ này giúp [Claude Code](https://claude.com/claude-code) điều khiển không gian làm việc **Lark/Feishu** của bạn — đọc mail, tóm tắt họp, quản lý task, gửi tin, tạo tài liệu, thao tác Base — bằng ngôn ngữ tự nhiên, ngay trong terminal. Nó gói sẵn khâu cài đặt + đăng nhập + **tự làm mới token** để bạn không phải đăng nhập lại mỗi 2 giờ. Tuần nào cũng dùng thì bạn sẽ không thấy màn hình đăng nhập nữa; nghỉ khoảng 7 ngày không đụng tới thì Lark hỏi duyệt lại một lần.
+**Mục lục:** [Vì sao nên kết nối](#vi-sao) · [Làm được gì](#lam-duoc-gi) · [Cần chuẩn bị](#chuan-bi) · [Cách cài](#cach-cai) · [Gặp trục trặc](#truc-trac) · [Phần kỹ thuật](#ky-thuat)
 
 ---
 
-## ✅ Chuẩn bị trước (5 phút)
+<a id="vi-sao"></a>
+## 1. Vì sao nên kết nối?
 
-Thật ra chỉ cần **2 thứ bắt buộc** — phần còn lại (Node.js, python3) Claude sẽ tự cài giúp bạn ngay trong terminal:
+Bình thường, muốn Claude xử lý việc trên Lark, bạn phải mở Lark, copy nội dung, dán cho Claude, rồi copy kết quả ngược lại. Kết nối xong, Claude tự đọc và ghi trên Lark, còn bạn chỉ cần nói mình muốn gì.
 
-| # | Cần có | Ghi chú |
-|---|--------|---------|
-| 1 | **Claude Pro trở lên + đã cài Claude Code** | Claude Code là CLI chạy trong terminal — [cài tại đây](https://claude.com/claude-code). Đăng nhập bằng tài khoản Claude Pro. |
-| 2 | **Một app Feishu/Lark** (thường không phải chuẩn bị gì) | Claude **tự đăng ký app cho bạn** trong lúc cài, nên App Secret không phải copy tay hay dán vào khung chat. Còn hai trường hợp vẫn cần admin: công ty bạn cấm tự tạo app, hoặc team **đã có app sẵn**, lúc đó xin admin **App ID + App Secret**. ⚠️ Một số tenant còn bắt admin **duyệt/bật** app và scope thì mới đăng nhập được, tenant khác thì duyệt tự động. Claude sẽ cho bạn biết mình rơi vào trường hợp nào và dẫn **từng bước bấm gì**. Muốn làm tay thì vào: Lark quốc tế: **[→ Tạo custom app (open.larksuite.com)](https://open.larksuite.com/app)** · Feishu (TQ): **[→ Tạo custom app (open.feishu.cn)](https://open.feishu.cn/app)** |
-| 3 | *(khuyến nghị)* **Điện thoại đã đăng nhập app Lark/Feishu** | Để **quét QR** duyệt đăng nhập trong 10 giây, khỏi loay hoay browser. Không có cũng được — bạn bấm link đăng nhập trên máy. |
+```mermaid
+flowchart LR
+    A["Bạn<br/>nói điều mình cần"] --> B["Claude Code<br/>hiểu và lên các bước"]
+    B --> C["Lark CLI<br/>cầu nối chính thức của Lark"]
+    C --> D["Lark của bạn<br/>mail, lịch, tài liệu, Base"]
+    D -. "kết quả" .-> A
+```
 
-**Node.js ≥ 18 & python3:** không cần cài trước. `install.sh` tự phát hiện thiếu và cài qua Homebrew (macOS) / apt / dnf. Máy Mac **chưa có Homebrew**? Vào **[brew.sh](https://brew.sh)** → bấm nút copy (📋) ở ô lệnh mục *"Install Homebrew"* → dán vào terminal, Enter → nhập **mật khẩu máy Mac** (gõ không hiện chữ là bình thường) → xong chạy lại. Claude cũng làm hộ được bước này.
+**CLI là gì?** Là một chương trình nhỏ do chính Lark làm ra, nhận lệnh bằng chữ thay cho bấm chuột. Claude gõ lệnh thay bạn, nên bạn không phải học lệnh nào.
 
-> ⚠️ App Secret = mật khẩu. Chỉ lưu trên máy bạn, **đừng** dán lên chat công khai hay log. Claude không in lại, không lưu vào bộ nhớ.
+**Bộ cài này thêm gì?** Nó cài mọi thứ cần thiết, dẫn bạn đăng nhập, và giữ kết nối để bạn không phải đăng nhập lại mỗi 2 giờ.
 
-### Khi cài, bạn sẽ thấy gì (dành cho người không rành kỹ thuật)
+---
 
-- **Pop-up xin phép chạy lệnh** → bấm **Allow once** (Cho phép một lần). Các lệnh ở đây chỉ cài đặt, không xoá dữ liệu, không tốn tiền.
-- Claude sẽ tạo sẵn thư mục riêng **`~/Downloads/Claude x Lark`** và làm việc trong đó cho gọn.
-- **Nếu có bước hỏi mật khẩu máy** (chỉ khi cài Homebrew): gõ **thẳng vào cửa sổ Terminal của bạn**, **đừng** dán vào khung chat với Claude. Mật khẩu chỉ ở lại trên máy, Claude không thấy. Lưu ý: **gõ mật khẩu sẽ không hiện ký tự** — không phải bị treo, cứ gõ rồi Enter. Bước cần mật khẩu thì bạn **tự chạy trong Terminal**, Claude không chạy hộ được (terminal của Claude không nhập mật khẩu vào được).
-- Gần cuối sẽ có **1 bước tay**: bấm link đăng nhập (hoặc quét QR bằng điện thoại) để duyệt quyền. Xong là chạy được.
+<a id="lam-duoc-gi"></a>
+## 2. Kết nối xong thì làm được gì?
 
+| Mảng | Bạn có thể nói |
+|------|----------------|
+| 📅 Lịch | *"Hôm nay tôi có lịch gì?"* |
+| 📧 Mail | *"Tóm tắt các mail chưa đọc."* |
+| 📄 Tài liệu | *"Tạo tài liệu 'Kế hoạch tuần' với 3 gạch đầu dòng."* |
+| 📊 Base | *"Thêm một dòng khách hàng mới vào Base này."* |
+| ✅ Task | *"Liệt kê các task của tôi sắp đến hạn."* |
+| 💬 Tin nhắn | *"Soạn tin nhắc họp gửi nhóm dự án, cho tôi xem trước."* |
+
+Claude dùng quyền của chính bạn, nên chỉ thấy những gì bạn thấy được trên Lark. Claude có thể làm sai: hãy đọc kỹ trước khi đồng ý cho nó gửi, sửa hoặc xoá.
+
+---
+
+<a id="chuan-bi"></a>
+## 3. Cần chuẩn bị gì?
+
+- [ ] **Tài khoản Claude trả phí** (Pro trở lên) và **đã cài Claude Code**: [cài tại đây](https://claude.com/claude-code)
+- [ ] **Tài khoản Lark hoặc Feishu** đang dùng được
+- [ ] **Máy Mac, Linux, hoặc Windows có WSL** ([Windows làm thế nào?](#terminal))
+- [ ] *(Nên có)* **Điện thoại đã đăng nhập Lark** để quét mã QR
+
+**Có cần hỏi admin không?** Thường là không. Bạn cần admin khi công ty chặn tự tạo app, yêu cầu duyệt app, hoặc team đã có app dùng chung. Rơi vào trường hợp nào, Claude sẽ báo và chỉ bạn cần xin gì.
+
+---
+
+<a id="cach-cai"></a>
+## 4. Cách cài
+
+```mermaid
+flowchart LR
+    S1["1. Dán một câu<br/>vào Claude Code"] --> S2["2. Bấm cho phép<br/>khi được hỏi"]
+    S2 --> S3["3. Duyệt trên Lark<br/>bấm link hoặc quét QR"]
+    S3 --> S4["4. Khởi động lại<br/>Claude Code"]
+```
+
+**Bước 1.** Mở Claude Code, dán câu này rồi nhấn Enter:
+
+```
+Pull repo https://github.com/nixthinh-bit/lark-cli-onboarding giúp tôi, rồi kết nối lark-cli theo hướng dẫn trong đó.
+```
+
+**Bước 2.** Claude hỏi xin phép trước khi chạy lệnh. Đọc qua rồi bấm **Allow once** (Cho phép một lần). Các lệnh cài đặt ở đây không xoá dữ liệu và không tốn tiền.
+
+**Bước 3.** Claude đưa link và mã QR. Bấm link hoặc quét bằng điện thoại, rồi bấm đồng ý trên Lark. Thường có hai lần duyệt: một lần tạo app, một lần đăng nhập. Mặc định Claude xin quyền cho mọi mảng của Lark; muốn hẹp hơn, hãy nói trước, ví dụ *"chỉ xin quyền lịch và tài liệu"*.
+
+**Bước 4.** Khởi động lại Claude Code, rồi thử hỏi: *"Hôm nay tôi có lịch gì?"*
+
+> **Nên cài thêm:** Claude sẽ hỏi bạn có muốn cài bộ kỹ năng chính thức của Lark không. Bộ này giúp Claude dùng Base, tài liệu, mail… thành thạo hơn. Nó áp dụng cho mọi dự án Claude Code trên máy, nên bạn quyết định.
+
+> 🔐 **Mật khẩu:** nếu máy hỏi mật khẩu, hãy gõ trong cửa sổ Terminal của bạn, đừng gõ vào khung chat với Claude. Lúc gõ màn hình không hiện gì, đó là bình thường.
+
+---
+
+<a id="truc-trac"></a>
+## 5. Gặp trục trặc?
+
+| Bạn thấy | Hãy làm |
+|----------|---------|
+| Lark đòi đăng nhập lại sau hơn một tuần không dùng | Bình thường. Nói *"Đăng nhập Lark bằng QR"* |
+| Cứ khoảng 2 giờ lại phải đăng nhập | Nói với Claude: *"Kiểm tra vì sao Lark không tự gia hạn đăng nhập"*. Thường là app thiếu một cài đặt, Claude sẽ chỉ chỗ bật |
+| Báo thiếu quyền | Gửi thông báo đó cho Claude. Có thể cần admin duyệt |
+| Máy Mac báo chưa có Homebrew | Vào [brew.sh](https://brew.sh), copy lệnh cài, dán vào Terminal, rồi nói Claude làm tiếp |
+| Muốn gỡ | Nói *"Gỡ lark-cli-onboarding giúp tôi"* |
+
+<a id="terminal"></a>
 <details>
-<summary>📖 Cách mở Terminal & gõ mật khẩu nào (bấm để xem)</summary>
+<summary>📖 Cách mở Terminal, dùng Windows và gõ mật khẩu nào (bấm để xem)</summary>
 
 **Trên macOS**
 1. Nhấn `Cmd (⌘)` + `Space` → gõ `Terminal` → Enter. (Hoặc: Finder → Applications → Utilities → Terminal.)
@@ -54,104 +120,72 @@ Thật ra chỉ cần **2 thứ bắt buộc** — phần còn lại (Node.js, p
 
 ---
 
-## 🚀 Cài đặt — chỉ 1 câu
+<a id="ky-thuat"></a>
+## 6. Phần kỹ thuật
 
-Mở **Claude Code**, dán đúng câu này rồi Enter:
+Không cần đọc phần này để sử dụng.
 
+### Giữ đăng nhập như thế nào
+
+Mỗi lần mở Claude Code, một đoạn kiểm tra chạy ngầm và không bao giờ tự mở trình duyệt:
+
+```mermaid
+flowchart TD
+    A["Mở Claude Code"] --> B{"Token còn hạn?<br/>(khoảng 2 giờ)"}
+    B -- "Còn" --> OK["Dùng được ngay"]
+    B -- "Hết" --> C{"Refresh token còn hạn?<br/>(khoảng 7 ngày từ lần gia hạn cuối)"}
+    C -- "Còn" --> D["Tự gia hạn"] --> OK
+    C -- "Hết" --> E["Bạn đăng nhập lại một lần"] --> OK
 ```
-Pull repo https://github.com/nixthinh-bit/lark-cli-onboarding giúp tôi, rồi kết nối lark-cli theo hướng dẫn trong đó.
-```
 
-Claude Code sẽ tự: cài các thứ còn thiếu (Node.js/python qua Homebrew/apt) → clone repo → chạy `install.sh` (cài CLI + skill + auto-refresh) → rồi **dẫn bạn từng bước**: lo phần app (nó tự đăng ký được, nên thường không phải copy gì bằng tay), hiện **link đăng nhập bấm-là-vào** kèm **QR ảnh nét để quét bằng điện thoại**, kiểm tra kết nối. Bạn chỉ việc **làm theo** những gì nó hỏi và bấm **Allow once** khi được hỏi.
+Để tự gia hạn được, app phải bật **Refresh user_access_token** trong Security Settings và publish một phiên bản mới sau khi bật.
 
-Xong thì **khởi động lại Claude Code** một lần để nạp skill + hook mới.
+### Bộ cài làm những gì
 
-<details>
-<summary>Cách thủ công (nếu thích tự chạy lệnh)</summary>
+| Thành phần | Việc nó làm |
+|------------|-------------|
+| `install.sh` | Cài Node.js ≥ 18 và python3 nếu thiếu, cài `@larksuite/cli`, chép skill và script, thêm 2 hook `SessionStart` vào `~/.claude/settings.json` |
+| `skills/lark-cli-setup/SKILL.md` | Hướng dẫn để Claude dẫn bạn cài đặt và đăng nhập |
+| `lark-cli-ensure-auth` | Tự gia hạn đăng nhập |
+| `lark-cli-check-update` | Kiểm tra bản CLI mới, mặc định 30 ngày một lần |
+| `uninstall.sh` | Gỡ bộ cài, giữ lại thông tin đăng nhập Lark |
+
+App Secret và token được mã hoá và lưu trên máy bạn. App Secret là mật khẩu: đừng đăng lên chỗ công khai hay commit lên Git.
+
+### Tự cài bằng lệnh
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nixthinh-bit/lark-cli-onboarding/main/install.sh | bash
+lark-cli config init --new --brand lark   # tạo app qua trình duyệt (Feishu: --brand feishu)
+lark-cli auth login --recommend           # xin quyền mọi mảng (hẹp hơn: --domain calendar,docs)
+lark-cli calendar +agenda --as user       # thử: lịch hôm nay
 ```
 
-Rồi đăng nhập một lần:
-```bash
-lark-cli config init --new --brand lark   # tự đăng ký app qua browser (Feishu: --brand feishu)
-lark-cli auth login --recommend           # duyệt quyền cho mọi mảng của Lark (hẹp hơn: --domain calendar,docs)
-```
-Gỡ sạch bất cứ lúc nào: `./uninstall.sh` (giữ nguyên credential).
-</details>
+### Cập nhật
 
----
+- `npm i -g @larksuite/cli@latest`: chỉ cập nhật CLI.
+- `lark-cli update`: cập nhật CLI và bộ kỹ năng chính thức. Chưa có bộ kỹ năng thì lệnh này sẽ cài luôn.
 
-## 💬 Dùng thử
+| Biến môi trường | Mặc định | Tác dụng |
+|-----------------|----------|----------|
+| `LARK_CLI_AUTO_UPDATE` | `0` | Đặt `1` để tự cài bản mới thay vì chỉ nhắc |
+| `LARK_CLI_UPDATE_INTERVAL_DAYS` | `30` | Số ngày giữa hai lần kiểm tra |
 
-Sau khi cài, cứ nói chuyện tự nhiên trong Claude Code — nó tự gõ `lark-cli` giùm:
-
-> *"Hôm nay tôi có việc gì cần làm?"*
-> *"Tóm tắt các mail chưa đọc trong hộp thư."*
-> *"Tạo tài liệu tên 'Kế hoạch tuần' và ghi 3 gạch đầu dòng."*
-> *"Đăng nhập lark bằng QR."* (khi cần đăng nhập lại)
-
-Muốn chạy tay bằng CLI:
-```bash
-lark-cli contact +get-user --as user     # xem thông tin của chính mình
-lark-cli calendar +agenda  --as user      # lịch hôm nay
-```
-> Cú pháp: shortcut dùng tiền tố `+` (vd `contact +get-user`).
-
----
-
-## 🔄 Token & cập nhật tự động
-
-Bộ cài cắm 2 hook `SessionStart` vào `~/.claude/settings.json` (chạy mỗi khi mở Claude Code):
-
-- **Giữ token luôn tươi** — `lark-cli-ensure-auth --quiet` refresh im lặng bằng refresh_token, **không bao giờ tự bật browser**. Token Lark (~2 giờ) tách biệt hoàn toàn với hạn mức Claude. Bản thân refresh_token chạy theo cửa sổ trượt khoảng 7 ngày, nên nghỉ một tuần trở lên thì tốn đúng một lần duyệt lại, không mất gì thêm.
-- **Nhắc cập nhật CLI (mặc định 30 ngày/lần)** — `lark-cli-check-update --quiet` so version đang cài với bản mới nhất trên npm. Giữa các lần kiểm tra nó thoát tức thì, **không gọi mạng**, nên không làm chậm phiên.
-
-Tùy chỉnh bằng biến môi trường (đặt trong `~/.zshrc` hoặc `~/.bashrc`):
-
-| Biến | Mặc định | Tác dụng |
-|------|----------|----------|
-| `LARK_CLI_AUTO_UPDATE` | `0` (chỉ nhắc) | Đặt `1` để **tự cài** bản mới khi có, thay vì chỉ thông báo. Nếu bạn đã cài bộ skill chính thức thì bộ skill cũng được cập nhật theo. |
-| `LARK_CLI_UPDATE_INTERVAL_DAYS` | `30` | Đổi chu kỳ kiểm tra (vd `7` = mỗi tuần). |
-
-Cập nhật tay bất cứ lúc nào: `npm i -g @larksuite/cli@latest` (chỉ CLI), hoặc **`lark-cli update`**, lệnh này cập nhật CLI **và** bộ skill chính thức bên dưới, chưa có bộ skill thì nó sẽ cài luôn.
-
----
-
-## 🧩 Bộ skill Lark chính thức (khuyến nghị, tùy chọn)
-
-`@larksuite/cli` có sẵn **~25 "agent skill" chính thức** (`lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`…) — đây mới là thứ giúp Claude **thao tác thật** với Lark, không chỉ đăng nhập. Repo này cố tình **không tự cài** chúng (chúng nằm ở `~/.claude/skills` **toàn cục**, ảnh hưởng mọi project) — bạn tự quyết:
+### Bộ kỹ năng chính thức của Lark
 
 ```bash
-npx skills add larksuite/cli -g -y      # cài, rồi khởi động lại Claude Code
-npx skills ls -g                         # xem đã có skill nào
+npx skills add larksuite/cli -g -y   # cài khoảng 25 kỹ năng, rồi khởi động lại Claude Code
+npx skills ls -g                     # xem đã cài gì
 ```
 
-> Claude Code cũng sẽ **hỏi bạn** bước này trong lúc onboarding. Định vị: repo này lo **prereq tự động + auto-refresh token + onboarding no-code**; bộ skill chính thức lo **thao tác Base/Docs/Mail…** — hai thứ bổ sung cho nhau.
+### Đóng góp
 
----
+Hoan nghênh issue và PR. Đừng commit App Secret, token hay đường dẫn nội bộ. Kiểm tra cú pháp sau khi sửa:
 
-## 🤝 Đóng góp & cấu trúc
-
-Hoan nghênh issue/PR. Repo cố tình giữ nhỏ, dễ fork.
-
-```
-lark-cli-onboarding/
-├── install.sh          # bootstrap idempotent (npm + copy skill/helper + merge hook)
-├── uninstall.sh        # gỡ sạch, giữ nguyên credential
-└── skills/lark-cli-setup/
-    ├── SKILL.md        # Claude Code đọc để dẫn cài đặt & đăng nhập
-    └── scripts/
-        ├── lark-cli-ensure-auth    # auto-refresh token (đọc .identities.user.tokenStatus)
-        └── lark-cli-check-update   # nhắc/tự cập nhật CLI theo chu kỳ
-```
-
-**Đừng** commit credential, App Secret, token, hay đường dẫn hạ tầng nội bộ. Sau khi sửa, kiểm cú pháp:
 ```bash
-bash -n install.sh uninstall.sh skills/lark-cli-setup/scripts/*
+for f in install.sh uninstall.sh skills/lark-cli-setup/scripts/*; do bash -n "$f"; done
 ```
 
-## License
+## Giấy phép
 
 [MIT](./LICENSE) © 2026 nixthinh-bit
