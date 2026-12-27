@@ -209,21 +209,22 @@ if [ "$(lark_cli_token_status)" = "valid" ]; then
   ok "Existing Lark auth detected — you're ready. Try: lark-cli contact +get-user --as user"
   # Only NOW (already connected) is it worth suggesting the official skill pack —
   # bringing it up before auth just clutters a first-timer's flow. Still opt-in:
-  # these ~27 skills land in ~/.claude/skills globally (every project), so the
+  # these ~25 skills land in ~/.claude/skills globally (every project), so the
   # user chooses. Claude also offers this as Step 6 of the lark-cli-setup skill.
-  if ! ls "$HOME/.claude/skills" 2>/dev/null | grep -q '^lark-base$'; then
+  if ! lark_cli_has_skill_pack; then
     echo
     say "Optional next: install the official Lark skill pack so Claude can drive Base / Docs /"
-    echo "    Sheets / Mail / Calendar / IM by talking (~27 skills → ~/.claude/skills, all projects):"
+    echo "    Sheets / Mail / Calendar / IM by talking (~25 skills → ~/.claude/skills, all projects):"
     echo "        npx skills add larksuite/cli -g -y"
     echo "    …or just ask Claude Code to do it — the lark-cli-setup skill offers this step."
   fi
 else
   warn "No Lark auth yet. One browser approval to go:"
   echo  "    lark-cli config show                                  # already set up? then you only need the login below"
-  echo  "    lark-cli config init --new   &&   lark-cli auth login --recommend"
+  echo  "    lark-cli config init --new --brand lark   &&   lark-cli auth login --recommend"
   echo  "    (--new registers an app for you. Already have one, or your org forbids self-registered apps?"
   echo  "     Get the App ID/Secret from an admin at https://open.feishu.cn and run: lark-cli config init --app-id <ID> --app-secret-stdin)"
+  echo  "    (on Feishu instead of Lark? use --brand feishu)"
   echo  "    …or just open Claude Code and say: \"kết nối giúp tôi lark-cli\" (the skill will walk you through it)."
 fi
 echo

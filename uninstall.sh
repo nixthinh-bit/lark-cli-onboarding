@@ -55,5 +55,6 @@ done
 [ "$removed_path_line" -eq 1 ] || echo "  (no PATH export found to remove)"
 
 echo
-echo "Kept: ~/.lark-cli/ (credentials) and the @larksuite/cli npm package."
-echo "To remove those too:  rm -rf ~/.lark-cli  &&  npm uninstall -g @larksuite/cli"
+echo "Kept: your Lark credentials and the @larksuite/cli npm package."
+echo "To remove those too:  lark-cli config remove  &&  npm uninstall -g @larksuite/cli  &&  rm -rf ~/.lark-cli"
+echo "(config remove comes first: the secret and tokens are stored outside ~/.lark-cli)"

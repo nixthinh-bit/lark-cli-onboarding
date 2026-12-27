@@ -67,17 +67,22 @@ if [ "$local_v" = "$remote_v" ]; then exit 0; fi
 newest="$(printf '%s\n%s\n' "$local_v" "$remote_v" | sort -V | tail -1)"
 if [ "$newest" = "$local_v" ]; then exit 0; fi
 
+# `lark-cli update` also syncs the official skill pack, and installs the WHOLE
+# pack when none of it is present. The pack is opt-in here, so only use that
+# command for people who already have it; everyone else gets a CLI-only update.
+NPM_UPDATE="npm install -g @larksuite/cli@latest"
+if lark_cli_has_skill_pack; then UPDATE_CMD="lark-cli update"; else UPDATE_CMD="$NPM_UPDATE"; fi
+
 if [ "${LARK_CLI_AUTO_UPDATE:-0}" = "1" ]; then
-  # Prefer the built-in `lark-cli update` — it works regardless of how the CLI
-  # was installed (npm, the official bootstrap, brew…). Fall back to npm.
   # `</dev/null` guarantees no interactive prompt can hang a SessionStart hook.
-  if lark-cli update </dev/null >/dev/null 2>&1 || npm install -g @larksuite/cli@latest </dev/null >/dev/null 2>&1; then
+  # Unquoted on purpose: both values are fixed strings that must word-split.
+  if $UPDATE_CMD </dev/null >/dev/null 2>&1 || $NPM_UPDATE </dev/null >/dev/null 2>&1; then
     ok "lark-cli auto-updated ${local_v} → ${remote_v}"
   else
-    warn "lark-cli ${remote_v} is available but auto-update failed. Run: lark-cli update  (or: npm i -g @larksuite/cli@latest)"
+    warn "lark-cli ${remote_v} is available but auto-update failed. Run: ${UPDATE_CMD}"
   fi
 else
-  warn "lark-cli ${local_v} installed; ${remote_v} is available. Update with: lark-cli update  (or: npm i -g @larksuite/cli@latest)"
+  warn "lark-cli ${local_v} installed; ${remote_v} is available. Update with: ${UPDATE_CMD}"
 fi
 
 exit 0

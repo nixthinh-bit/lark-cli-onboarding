@@ -1,6 +1,6 @@
 ---
 name: lark-cli-setup
-version: 1.0.0
+version: 1.1.0
 description: "First-time Lark/Feishu CLI connection and token persistence. Guides from zero: install @larksuite/cli, initialize the Feishu/Lark app (appId/appSecret), OAuth login (user identity) or app identity (bot), and deploy a Device Flow token auto-refresh script. Trigger when the user wants to connect lark-cli for the first time, onboard a new teammate, troubleshoot an expired token, set up long-lived auto-refresh, or configure refresh_token."
 ---
 
@@ -94,14 +94,14 @@ lark-cli config show
 | What you see | What to do |
 |---|---|
 | An app is configured **and** `lark-cli auth status` shows `.identities.user.tokenStatus: valid` | Nothing to set up. Skip ahead to **Verify the connection**. |
-| An app is configured, token is `expired` / `needs_refresh` | A **login** problem, not a setup problem. Go straight to Step 4. Do **not** create a second app. |
+| An app is configured, but user `tokenStatus` is `expired` / `needs_refresh`, or `.identities.user.status` is `missing` | A **login** problem, not a setup problem. Go straight to Step 4. Do **not** create a second app. |
 | No app configured | Continue with Path A below. |
 
 > ⚠️ **Never create an app just to "retry" a failed step.** Nothing in the CLI can delete an app once it exists in the tenant (`lark-cli config remove` only clears local config), so every stray attempt leaves an orphan app that a human has to hunt down in the console. Check `config show` first, every time.
 
 ### 2b. Path A (recommended): let the CLI create the app
 
-`lark-cli config init --new` registers a new app through a browser flow. Nothing gets copied by hand, and the **App Secret never passes through the chat**; the CLI writes it straight to the Keychain (or, where there is no Keychain, to the `0600` config file).
+`lark-cli config init --new` registers a new app through a browser flow. Nothing gets copied by hand, and the **App Secret never passes through the chat**; the CLI writes it straight to the Keychain (or, on Linux/WSL, to an encrypted local file).
 
 ```bash
 # brand: `lark` (international) or `feishu` (China)
@@ -112,7 +112,9 @@ lark-cli config init --new --brand lark --lang en
 1. **The command blocks** until the user finishes in the browser. Run it in the **background** and pull the verification URL out of its output. Don't run it in the foreground and sit there until your tool times out.
 2. **Give the user the URL as a clickable markdown hyperlink**, and offer the QR route too (same pattern as Step 4). Then end your turn and wait for them to confirm they approved it.
 
-> 📌 **Not yet pinned down in this repo.** `config init --help` documents that `--new` creates the app and blocks on a browser step, and a one-off test confirmed the app, the secret and a working refresh_token all land correctly. What nobody has written down yet is the **exact shape of the output** you parse that URL out of (`config init` has no `--json` flag, so it is plain text). Read the URL out of whatever the command actually prints instead of assuming a field name, and **the next time you run this in a real onboarding, capture the output and replace this note with it.**
+> 📌 **What the output looks like** (read from the v1.0.102 source, not yet captured from a live run). Everything the user needs goes to **stderr**, so redirect with `2>&1`. When run without a terminal it prints an ASCII QR, then a heading, then the URL alone on an indented line, then a "waiting" line. The heading and waiting text are **in Chinese even with `--lang en`** (`--lang` only sets the saved preference), so find the URL by its `https://`, not by the words around it. On success, stdout gets `{"appId": "cli_…", "appSecret": "****", "brand": "…"}`.
+
+> 🔑 **Only if the org forbids App Secrets:** since v1.0.102, `lark-cli config init --new --private-key-jwt` registers an app that uses a locally held signing key instead. Don't offer it to a non-coder by default; the App Secret route above is fine.
 
 If `--new` fails for any reason (the org blocks self-registration, the browser step errors, an older CLI lacks the flag), **do not retry it**. Each retry risks another orphan app. Move to Step 3.
 
@@ -139,10 +141,10 @@ The App ID/Secret are the "username/password" that lets the CLI talk to Lark. Wa
 4. Under **App Credentials** you'll see two values:
    - **App ID** — starts with `cli_...`, safe-ish to share.
    - **App Secret** — click the eye/**Reveal** to show it. **This is a password.**
-5. Still on that page, find **Security Settings** and **turn ON "long-lived refresh_token"**. Without this, the CLI would ask you to log in again every couple of hours. (`auth login --recommend` in Step 4 also asks for `offline_access`, so on some tenants the toggle is already moot. Turning it on anyway costs nothing.)
+5. Still on that page, open **Security Settings** (`…/app/<App ID>/safe`) and **turn ON "Refresh user_access_token"**, then **create and publish a new app version**. The toggle does nothing until a version containing it is published. Without both, Lark issues no refresh_token, whatever scopes are requested, and you'd have to log in again every ~2 hours.
 6. **Copy both values and paste them into this chat.** I'll load them into the CLI for you.
 
-> ⚠️ The App Secret is a password. On macOS the CLI keeps it in your **login Keychain**, and `~/.lark-cli/config.json` stores only a reference to it (`"appSecret": {"source": "keychain", "id": "appsecret:cli_…"}`), never the value. Where no Keychain is available (Linux/WSL) it stays in that file, which the CLI creates `0600`. Either way I will **never** print it back to you, put it in logs, or save it to memory. If you accidentally paste it somewhere public, rotate it in the console.
+> ⚠️ The App Secret is a password. On macOS the CLI keeps it encrypted under `~/Library/Application Support/lark-cli/`, with the encryption key in your **login Keychain**, and `~/.lark-cli/config.json` stores only a reference to it (`"appSecret": {"source": "keychain", "id": "appsecret:cli_…"}`), never the value. On Linux/WSL it goes into an encrypted file under `~/.local/share/lark-cli/`, next to its key, readable only by your user. Either way I will **never** print it back to you, put it in logs, or save it to memory. If you accidentally paste it somewhere public, rotate it in the console.
 
 > 🏢 **Not a workspace admin? Budget for a wait.** Depending on the org's settings, a self-created custom app may not be usable until the **tenant admin approves/enables it**, and sensitive scopes can need approval on top of that, so `auth login` (Step 4) may **fail until that lands**. It isn't universal: on at least one tenant every recommended scope came back auto-approved with no admin involved. Don't promise either outcome. If the wait does hit and the user isn't the admin:
 > - Tell them to **request approval / release** in the console (there's usually a *"Request release"* / *"Version management"* action) and **ping their Lark admin** to approve it.
@@ -164,7 +166,7 @@ printf '%s' "<APP_SECRET>" | lark-cli config init \
 - Substitute the values the user pasted. Read the secret from a shell variable if you prefer, but **never echo it back**.
 - ⚠️ Want a **brand new** app instead of an existing one? That's Path A in Step 2 (`config init --new`), not this command. `--new` never prompts for credentials, it registers an app in the tenant, and nothing in the CLI can delete one afterwards, so don't reach for it just because the line above failed.
 
-Where the secret ends up: on macOS, in the login Keychain, with `~/.lark-cli/config.json` holding only a `{"source": "keychain", "id": …}` reference. Where no Keychain is available (Linux/WSL) it stays in that file. The CLI creates the file `0600` either way, so there's no `chmod` to run by hand. `lark-cli config keychain-downgrade` (macOS only) forces the file form if an org ever requires it.
+Where the secret ends up: in an encrypted file, on macOS under `~/Library/Application Support/lark-cli/` (encryption key in the login Keychain), on Linux/WSL under `~/.local/share/lark-cli/` (encryption key in `master.key` beside it). On every platform `~/.lark-cli/config.json` holds only a `{"source": "keychain", "id": …}` reference, even on Linux. The CLI sets `0600` itself, so there's no `chmod` to run by hand. `lark-cli config keychain-downgrade` (macOS only) moves the encryption key out of the Keychain into a local file, for when Keychain access is blocked.
 
 ---
 
@@ -187,7 +189,7 @@ Two identities, switched via `--as`:
 
 ### User authorization (pick one)
 
-Recommended scopes (a common set, one approval):
+Everything in one approval. `--recommend` means **all** business domains (same as `--domain all`), not a small common set, so say so before the user approves:
 ```bash
 lark-cli auth login --recommend
 ```
@@ -197,10 +199,12 @@ Specific scopes (least privilege):
 lark-cli auth login --scope "calendar:calendar:readonly docx:document:readonly"
 ```
 
-A whole business domain:
+Only some business domains (a good middle ground if the user or org is wary of granting everything):
 ```bash
-lark-cli auth login --domain calendar
+lark-cli auth login --domain calendar,docs,im
 ```
+
+> If some requested scopes aren't granted, the login **still succeeds** but the command exits non-zero and lists them under `missing`. Check `lark-cli auth status` before calling it a failure, and don't loop on `auth login`.
 
 **When acting as an AI agent**, use `--no-wait --json`, then **present the authorization URL to the user as a clickable markdown hyperlink** in your chat message — Claude Code renders it, so one click opens their browser. Don't just paste the raw URL. Example of what to send:
 
@@ -225,9 +229,12 @@ lark-cli auth qrcode "$URL" --output lark-login-qr.png --size 512
 open lark-login-qr.png            # macOS (Linux: xdg-open)
 # ASCII fallback only if PNG fails:  lark-cli auth qrcode "$URL" --ascii
 
-# 3) User scans with the phone Lark app → approves, then poll to complete
+# 3) User scans with the phone Lark app → approves, then complete the login
+#    (blocks until approved or expired, so run it only AFTER the user confirms)
 lark-cli auth login --device-code "$CODE" --json
 ```
+
+Success looks like `"event": "authorization_complete"` (there is no `ok` field here). **Then check `refresh_token_issued`** (lark-cli ≥ 1.0.99). If it is `false`, this login dies in ~2h and auto-refresh can't work. Relay the `fix` and `settings_url` from the `no_refresh_token` object: someone with access to the app must turn on "Refresh user_access_token", publish a new app version, and then the user logs in once more.
 
 **AI agent**: in your turn message, give the user BOTH — the clickable hyperlink (above) **and** a line telling them the QR image just opened (`~/Downloads/Claude x Lark/lark-login-qr.png`) to scan with their phone. Then end the turn; after they confirm, complete with `--device-code`. `lark-cli-ensure-auth` (interactive mode) already does this: on expiry it prints the clickable URL, opens a PNG QR, and opens the browser.
 
@@ -237,7 +244,7 @@ lark-cli auth login --device-code "$CODE" --json
 lark-cli auth status
 ```
 
-Returns JSON; the user token status is at **`.identities.user.tokenStatus`** (`valid` / `needs_refresh` / `expired`).
+Returns JSON; the user token status is at **`.identities.user.tokenStatus`** (`valid` / `needs_refresh` / `expired`). Before the first login the field is absent and `.identities.user.status` is `missing`. `refreshExpiresAt` in the same object is the date the user will next have to log in by hand.
 > ⚠️ Since CLI >= 1.0.5x this field is **nested** under `.identities.user`, no longer a top-level `.tokenStatus`.
 
 ---
@@ -294,11 +301,11 @@ lark-cli-check-update --quiet  # safe for hooks/cron; silent unless there's news
 2. `valid` → exit 0 immediately.
 3. Otherwise attempt a silent refresh via a light user API call (uses the stored refresh_token, no browser).
 4. Still not valid + `--quiet`/`--no-browser` → warn and exit 1 (do not open a browser).
-5. Interactive → Device Flow: print a QR, open the browser, poll `--device-code` for up to 90s.
+5. Interactive → Device Flow: print a QR, open the browser, wait on `--device-code` (up to ~10 min), then re-check the token status. Warns if the login came back without a refresh_token.
 
-**lark-cli-check-update:** skip instantly if checked within the last 30 days; otherwise compare the installed version against npm's `latest` and notify (or auto-update if `LARK_CLI_AUTO_UPDATE=1`).
+**lark-cli-check-update:** skip instantly if checked within the last 30 days; otherwise compare the installed version against npm's `latest` and notify (or auto-update if `LARK_CLI_AUTO_UPDATE=1`). It uses `lark-cli update` only when the official skill pack is already installed, because that command **installs the whole pack globally** if none of it is there. Otherwise it updates the CLI alone through npm.
 
-Prerequisite: the login carries a refresh_token. `auth login --recommend` (Step 4) asks for `offline_access`, and the Path B console toggle in Step 3 covers the same ground.
+Prerequisite: the login carries a refresh_token (`refresh_token_issued: true` in Step 4). Requesting `offline_access` isn't enough by itself; the app needs the published "Refresh user_access_token" setting from Step 3.
 
 ---
 
@@ -312,25 +319,26 @@ lark-cli contact +get-user --as user
 lark-cli calendar +agenda --as user
 
 # Bot identity: send a message
-lark-cli im send --to "<chat_id>" --text "hello" --as bot
+# (the bot must already be in that chat; confirm with the user, or add --dry-run to preview)
+lark-cli im +messages-send --chat-id "<oc_…>" --text "hello" --as bot
 ```
 
-> Note: shortcuts use a `+` prefix (e.g. `contact +get-user`). Each command prints `[identity: bot/user]` at the start of its output so you can confirm the active identity.
+> Note: shortcuts use a `+` prefix (e.g. `contact +get-user`). JSON output carries an `identity` field, and `lark-cli whoami` shows which identity is in effect. If something is off, `lark-cli doctor` checks config, login and connectivity in one go.
 
 ---
 
 ## Step 6 (optional but recommended): install the official Lark skill pack
 
-`@larksuite/cli` ships ~27 official **agent skills** that let Claude actually *drive* Lark by talking — `lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`, and more. Without them, this skill only gets the user *connected*; with them, "summarize my unread mail" or "add a row to that Base" actually work.
+`@larksuite/cli` ships ~25 official **agent skills** that let Claude actually *drive* Lark by talking — `lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`, and more. Without them, this skill only gets the user *connected*; with them, "summarize my unread mail" or "add a row to that Base" actually work.
 
-**This is opt-in — ask first, don't install silently.** The pack lands in `~/.claude/skills/` **globally** (affects every Claude Code project, not just Lark work), so let the user decide. Say something like: *"Want me to also install Lark's official skill pack (~27 skills) so I can work with your Base, Docs, Mail, Calendar, etc.? It adds them to your global Claude skills."*
+**This is opt-in — ask first, don't install silently.** The pack lands in `~/.claude/skills/` **globally** (affects every Claude Code project, not just Lark work), so let the user decide. Say something like: *"Want me to also install Lark's official skill pack (~25 skills) so I can work with your Base, Docs, Mail, Calendar, etc.? It adds them to your global Claude skills."*
 
 If the user says yes:
 ```bash
 npx skills add larksuite/cli -g -y
 ```
 
-Then tell them to **restart Claude Code** so the new skills load. Check what's installed anytime with `lark-cli skills list`. (This only adds skills; it doesn't touch auth or the refresh hook.)
+Then tell them to **restart Claude Code** so the new skills load. Check what's installed anytime with `npx skills ls -g` (`lark-cli skills list` shows what's bundled inside the CLI, installed or not). From then on `lark-cli update` keeps the CLI and the pack in step. (This only adds skills; it doesn't touch auth or the refresh hook.)
 
 > Note: one of these, `lark-shared`, also covers auth/setup — it overlaps with this `lark-cli-setup` skill. They coexist fine: `lark-cli-setup` owns first-time onboarding + prerequisites + the unattended token-refresh hook (which the official pack does **not** provide); `lark-shared` is for day-to-day auth commands.
 
@@ -342,7 +350,7 @@ Error responses include useful fields:
 
 | Field | Meaning |
 |-------|---------|
-| `permission_violations` | list of missing scopes (satisfying any one of N is enough) |
+| `missing_scopes` | list of missing scopes (satisfying any one of N is enough) |
 | `console_url` | the app's scope-configuration page on the open platform |
 | `hint` | a suggested fix command |
 
@@ -360,8 +368,8 @@ lark-cli auth login --scope "<missing_scope>"
 - **Never** print `appSecret` / `accessToken` / `refreshToken` in plaintext to the terminal, logs, or memory.
 - **Confirm intent** before any write/delete operation.
 - Preview risky requests with `--dry-run` first.
-- On macOS the App Secret and the tokens live in the login Keychain, not in `~/.lark-cli/config.json`; that file holds a reference. Where they do land in files, the CLI writes them `0600` already. Don't loosen that.
-- Never commit `~/.lark-cli/` to Git.
+- The App Secret and tokens are stored encrypted, not in `~/.lark-cli/config.json`; that file holds a reference (see Step 3). The CLI already restricts these files to your user. Don't loosen that.
+- Never commit `~/.lark-cli/`, `~/.local/share/lark-cli/` or `~/Library/Application Support/lark-cli/` to Git.
 
 ---
 

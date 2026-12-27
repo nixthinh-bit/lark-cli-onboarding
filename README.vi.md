@@ -75,8 +75,8 @@ curl -fsSL https://raw.githubusercontent.com/nixthinh-bit/lark-cli-onboarding/ma
 
 Rồi đăng nhập một lần:
 ```bash
-lark-cli config init --new         # nhập brand + App ID/Secret
-lark-cli auth login --recommend    # duyệt OAuth (browser hoặc QR)
+lark-cli config init --new --brand lark   # tự đăng ký app qua browser (Feishu: --brand feishu)
+lark-cli auth login --recommend           # duyệt quyền cho mọi mảng của Lark (hẹp hơn: --domain calendar,docs)
 ```
 Gỡ sạch bất cứ lúc nào: `./uninstall.sh` (giữ nguyên credential).
 </details>
@@ -112,20 +112,20 @@ Tùy chỉnh bằng biến môi trường (đặt trong `~/.zshrc` hoặc `~/.ba
 
 | Biến | Mặc định | Tác dụng |
 |------|----------|----------|
-| `LARK_CLI_AUTO_UPDATE` | `0` (chỉ nhắc) | Đặt `1` để **tự chạy** `npm i -g @larksuite/cli@latest` khi có bản mới, thay vì chỉ thông báo. |
+| `LARK_CLI_AUTO_UPDATE` | `0` (chỉ nhắc) | Đặt `1` để **tự cài** bản mới khi có, thay vì chỉ thông báo. Nếu bạn đã cài bộ skill chính thức thì bộ skill cũng được cập nhật theo. |
 | `LARK_CLI_UPDATE_INTERVAL_DAYS` | `30` | Đổi chu kỳ kiểm tra (vd `7` = mỗi tuần). |
 
-Cập nhật tay bất cứ lúc nào: **`lark-cli update`** (lệnh built-in, độc lập cách cài) — hoặc `npm i -g @larksuite/cli@latest`.
+Cập nhật tay bất cứ lúc nào: `npm i -g @larksuite/cli@latest` (chỉ CLI), hoặc **`lark-cli update`**, lệnh này cập nhật CLI **và** bộ skill chính thức bên dưới, chưa có bộ skill thì nó sẽ cài luôn.
 
 ---
 
 ## 🧩 Bộ skill Lark chính thức (khuyến nghị, tùy chọn)
 
-`@larksuite/cli` có sẵn **~27 "agent skill" chính thức** (`lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`…) — đây mới là thứ giúp Claude **thao tác thật** với Lark, không chỉ đăng nhập. Repo này cố tình **không tự cài** chúng (chúng nằm ở `~/.claude/skills` **toàn cục**, ảnh hưởng mọi project) — bạn tự quyết:
+`@larksuite/cli` có sẵn **~25 "agent skill" chính thức** (`lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`…) — đây mới là thứ giúp Claude **thao tác thật** với Lark, không chỉ đăng nhập. Repo này cố tình **không tự cài** chúng (chúng nằm ở `~/.claude/skills` **toàn cục**, ảnh hưởng mọi project) — bạn tự quyết:
 
 ```bash
 npx skills add larksuite/cli -g -y      # cài, rồi khởi động lại Claude Code
-lark-cli skills list                     # xem đã có skill nào
+npx skills ls -g                         # xem đã có skill nào
 ```
 
 > Claude Code cũng sẽ **hỏi bạn** bước này trong lúc onboarding. Định vị: repo này lo **prereq tự động + auto-refresh token + onboarding no-code**; bộ skill chính thức lo **thao tác Base/Docs/Mail…** — hai thứ bổ sung cho nhau.
