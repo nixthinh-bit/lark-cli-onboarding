@@ -34,14 +34,57 @@ flowchart LR
 <a id="lam-duoc-gi"></a>
 ## 2. Kết nối xong thì làm được gì?
 
-| Mảng | Bạn có thể nói |
-|------|----------------|
-| 📅 Lịch | *"Hôm nay tôi có lịch gì?"* |
-| 📧 Mail | *"Tóm tắt các mail chưa đọc."* |
-| 📄 Tài liệu | *"Tạo tài liệu 'Kế hoạch tuần' với 3 gạch đầu dòng."* |
-| 📊 Base | *"Thêm một dòng khách hàng mới vào Base này."* |
-| ✅ Task | *"Liệt kê các task của tôi sắp đến hạn."* |
-| 💬 Tin nhắn | *"Soạn tin nhắc họp gửi nhóm dự án, cho tôi xem trước."* |
+| Mảng | Claude làm giúp | Bạn có thể nói |
+|------|-----------------|----------------|
+| 📅 Lịch và họp | Xem, đặt lịch, tìm giờ trống, đặt phòng, tóm tắt biên bản họp | *"Tuần này tôi họp gì? Tóm tắt các cuộc họp hôm qua."* |
+| 📧 Mail và tin nhắn | Đọc, tìm, soạn, trả lời mail; tìm và gửi tin nhắn; tra danh bạ | *"Tóm tắt các mail chưa đọc."* |
+| 📄 Tài liệu và file | Tạo, sửa tài liệu, wiki, slide, bảng vẽ; sắp xếp file trên Drive | *"Tạo tài liệu 'Kế hoạch tuần' với 3 gạch đầu dòng."* |
+| 📊 Dữ liệu | Tạo bảng, thêm và sửa dữ liệu, công thức, biểu đồ, dashboard | *"Thêm một khách hàng mới vào Base này."* |
+| ✅ Công việc | Quản lý task, OKR, đơn phê duyệt, xem chấm công của bạn | *"Task nào của tôi sắp đến hạn?"* |
+| 🧩 Mở rộng | Làm trang web và ứng dụng nhỏ, tự tạo kỹ năng mới | *"Làm một trang giới thiệu sự kiện từ tài liệu này."* |
+
+Các mảng này đến từ **25 kỹ năng (skill) chính thức của Lark**. Skill là bản hướng dẫn để Claude biết dùng từng phần của Lark cho đúng. Lúc cài, Claude sẽ hỏi bạn có muốn thêm bộ này không, nên chọn **có**.
+
+<details>
+<summary>📋 Xem đủ 25 skill (bấm để mở)</summary>
+
+| Skill | Dùng để |
+|-------|---------|
+| **Lịch và họp** | |
+| `lark-calendar` | Xem, tạo, sửa lịch; tìm giờ trống; đặt phòng họp |
+| `lark-meeting` | Tra cuộc họp, biên bản, lời thoại và Minutes |
+| `lark-note` | Ghi chú họp (nay đã gộp vào `lark-meeting`) |
+| `lark-workflow-meeting-summary` | Gom biên bản nhiều cuộc họp thành một báo cáo |
+| `lark-workflow-standup-report` | Tóm tắt lịch và việc chưa xong trong ngày |
+| **Mail và tin nhắn** | |
+| `lark-mail` | Đọc, tìm, soạn, gửi, chuyển tiếp mail |
+| `lark-im` | Gửi, trả lời, tìm tin nhắn; quản lý nhóm chat |
+| `lark-contact` | Tìm người theo tên hoặc email |
+| `lark-event` | Theo dõi sự kiện mới, ví dụ có tin nhắn đến |
+| **Tài liệu và file** | |
+| `lark-doc` | Đọc, tạo, sửa tài liệu |
+| `lark-wiki` | Quản lý không gian và trang wiki |
+| `lark-drive` | Tải lên, tải xuống, sắp xếp file; quyền và bình luận |
+| `lark-markdown` | Tạo, sửa file Markdown trên Drive |
+| `lark-slides` | Tạo và sửa slide |
+| `lark-whiteboard` | Xem và sửa bảng vẽ |
+| **Dữ liệu** | |
+| `lark-base` | Bảng, bản ghi, view, công thức, dashboard, form, workflow |
+| `lark-sheets` | Bảng tính: ô, công thức, biểu đồ, pivot, nhập xuất Excel |
+| **Công việc** | |
+| `lark-task` | Tạo, giao, theo dõi task |
+| `lark-okr` | Xem và cập nhật OKR |
+| `lark-approval` | Xem, duyệt, từ chối, gửi đơn phê duyệt |
+| `lark-attendance` | Xem lịch sử chấm công của bạn |
+| **Mở rộng và nền tảng** | |
+| `lark-apps` | Làm và đăng trang web, ứng dụng nhỏ (Miaoda/Spark) |
+| `lark-openapi-explorer` | Tìm tính năng Lark chưa có sẵn trong các skill khác |
+| `lark-skill-maker` | Tự tạo skill mới cho việc hay lặp lại |
+| `lark-shared` | Đăng nhập, phân quyền và quy tắc an toàn chung |
+
+Danh sách theo bản CLI 1.0.102. Dùng được phần nào còn tuỳ gói Lark và quyền của bạn trong công ty.
+
+</details>
 
 Claude dùng quyền của chính bạn, nên chỉ thấy những gì bạn thấy được trên Lark. Claude có thể làm sai: hãy đọc kỹ trước khi đồng ý cho nó gửi, sửa hoặc xoá.
 
@@ -50,9 +93,9 @@ Claude dùng quyền của chính bạn, nên chỉ thấy những gì bạn th�
 <a id="chuan-bi"></a>
 ## 3. Cần chuẩn bị gì?
 
-- [ ] **Tài khoản Claude trả phí** (Pro trở lên) và **đã cài Claude Code**: [cài tại đây](https://claude.com/claude-code)
+- [ ] **Tài khoản Claude trả phí** (Pro trở lên) để dùng Claude Code (chưa cài thì xem [Bước 2](#cach-cai))
 - [ ] **Tài khoản Lark hoặc Feishu** đang dùng được
-- [ ] **Máy Mac, Linux, hoặc Windows có WSL** ([Windows làm thế nào?](#terminal))
+- [ ] **Máy Mac, Linux, hoặc Windows có WSL** ([xem Bước 1](#cach-cai))
 - [ ] *(Nên có)* **Điện thoại đã đăng nhập Lark** để quét mã QR
 
 **Có cần hỏi admin không?** Thường là không. Bạn cần admin khi công ty chặn tự tạo app, yêu cầu duyệt app, hoặc team đã có app dùng chung. Rơi vào trường hợp nào, Claude sẽ báo và chỉ bạn cần xin gì.
@@ -64,26 +107,125 @@ Claude dùng quyền của chính bạn, nên chỉ thấy những gì bạn th�
 
 ```mermaid
 flowchart LR
-    S1["1. Dán một câu<br/>vào Claude Code"] --> S2["2. Bấm cho phép<br/>khi được hỏi"]
-    S2 --> S3["3. Duyệt trên Lark<br/>bấm link hoặc quét QR"]
-    S3 --> S4["4. Khởi động lại<br/>Claude Code"]
+    S1["1. Mở Terminal"] --> S2["2. Mở Claude Code<br/>gõ claude"]
+    S2 --> S3["3. Dán một câu<br/>nhấn Enter"]
+    S3 --> S4["4. Đồng ý<br/>khi được hỏi"]
+    S4 --> S5["5. Duyệt trên Lark<br/>link hoặc mã QR"]
+    S5 --> S6["6. Khởi động lại<br/>và dùng thử"]
 ```
 
-**Bước 1.** Mở Claude Code, dán câu này rồi nhấn Enter:
+### Bước 1. Mở Terminal
+
+Terminal là cửa sổ để gõ lệnh. Mac có sẵn, còn Windows cần cài thêm Ubuntu một lần.
+
+| | 🍎 Mac | 🪟 Windows |
+|---|--------|------------|
+| **Mở** | Nhấn `Cmd ⌘` + `Space`, gõ `Terminal`, nhấn `Enter` | Nhấn phím `Windows`, gõ `Ubuntu`, nhấn `Enter` |
+| **Dán lệnh** | `Cmd ⌘` + `V` | `Ctrl` + `Shift` + `V`, hoặc bấm chuột phải |
+| **Chạy lệnh** | `Enter` | `Enter` |
+
+<details>
+<summary>🪟 Windows chưa có Ubuntu? Cài một lần như sau</summary>
+
+1. Nhấn phím `Windows`, gõ `PowerShell`. Bấm chuột phải vào **Windows PowerShell**, chọn **Run as administrator**.
+2. Dán lệnh này rồi nhấn `Enter`:
+   ```powershell
+   wsl --install
+   ```
+3. Khởi động lại máy.
+4. Nhấn phím `Windows`, gõ `Ubuntu`, nhấn `Enter`. Đặt tên và mật khẩu khi được hỏi, rồi nhớ mật khẩu này.
+
+Cần Windows 11, hoặc Windows 10 bản 2004 trở lên. Từ đây, mọi lệnh đều dán vào cửa sổ **Ubuntu**, không phải PowerShell.
+
+</details>
+
+### Bước 2. Mở Claude Code
+
+Trong cửa sổ vừa mở, gõ lệnh này rồi nhấn `Enter`:
+
+```bash
+claude
+```
+
+Máy báo `command not found`? Tức là chưa cài. Dán lệnh dưới đây, nhấn `Enter`, chờ đến khi hiện "successfully installed", mở cửa sổ mới rồi gõ lại `claude`:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Lần đầu mở, trình duyệt sẽ hiện ra để bạn đăng nhập tài khoản Claude.
+
+### Bước 3. Dán câu này vào Claude Code
 
 ```
 Pull repo https://github.com/nixthinh-bit/lark-cli-onboarding giúp tôi, rồi kết nối lark-cli theo hướng dẫn trong đó.
 ```
 
-**Bước 2.** Claude hỏi xin phép trước khi chạy lệnh. Đọc qua rồi bấm **Allow once** (Cho phép một lần). Các lệnh cài đặt ở đây không xoá dữ liệu và không tốn tiền.
+Nhấn `Enter`. Claude tự tải và cài những thứ còn thiếu.
 
-**Bước 3.** Claude đưa link và mã QR. Bấm link hoặc quét bằng điện thoại, rồi bấm đồng ý trên Lark. Thường có hai lần duyệt: một lần tạo app, một lần đăng nhập. Mặc định Claude xin quyền cho mọi mảng của Lark; muốn hẹp hơn, hãy nói trước, ví dụ *"chỉ xin quyền lịch và tài liệu"*.
+### Bước 4. Đồng ý khi Claude hỏi
 
-**Bước 4.** Khởi động lại Claude Code, rồi thử hỏi: *"Hôm nay tôi có lịch gì?"*
+Claude xin phép trước khi chạy lệnh. Đọc qua, dùng phím mũi tên chọn **Yes** rồi nhấn `Enter`. Các lệnh cài đặt ở đây không xoá dữ liệu và không tốn tiền.
 
-> **Nên cài thêm:** Claude sẽ hỏi bạn có muốn cài bộ kỹ năng chính thức của Lark không. Bộ này giúp Claude dùng Base, tài liệu, mail… thành thạo hơn. Nó áp dụng cho mọi dự án Claude Code trên máy, nên bạn quyết định.
+### Bước 5. Duyệt trên Lark
 
-> 🔐 **Mật khẩu:** nếu máy hỏi mật khẩu, hãy gõ trong cửa sổ Terminal của bạn, đừng gõ vào khung chat với Claude. Lúc gõ màn hình không hiện gì, đó là bình thường.
+Claude đưa link và mã QR. Mở link hoặc quét bằng điện thoại, bấm đồng ý, rồi quay lại nhắn Claude *"xong rồi"*. Thường có hai lần duyệt: một lần tạo app, một lần đăng nhập.
+
+Mặc định Claude xin quyền cho mọi mảng của Lark. Muốn hẹp hơn, hãy nói trước, ví dụ *"chỉ xin quyền lịch và tài liệu"*.
+
+### Bước 6. Khởi động lại và dùng thử
+
+Gõ `exit`, nhấn `Enter`, rồi gõ lại `claude`. Thử hỏi: *"Hôm nay tôi có lịch gì?"*
+
+<a id="app-id"></a>
+### Khi nào phải tự lấy App ID?
+
+**Thường là không cần**, vì ở Bước 5 Claude đã tạo app cho bạn. Chỉ làm phần này khi công ty không cho tự tạo app theo cách đó, hoặc team đã có app dùng chung.
+
+```mermaid
+flowchart LR
+    A["Trang app của Lark<br/>trên trình duyệt"] -- "copy App ID<br/>và App Secret" --> B["Cửa sổ Terminal<br/>lệnh lark-cli config init"]
+    B --> C["Quay lại Claude Code<br/>nhắn: tôi nhập xong rồi"]
+```
+
+**Lấy hai mã trên trình duyệt**
+
+1. Mở trang app: [Lark quốc tế](https://open.larksuite.com/app) hoặc [Feishu](https://open.feishu.cn/app), rồi đăng nhập.
+2. Bấm vào app của team. Chưa có thì bấm **Create custom app**, đặt tên rồi tạo.
+3. Ở menu trái, mở **Credentials & Basic Info**. Bạn sẽ thấy:
+   - **App ID**: bắt đầu bằng `cli_`
+   - **App Secret**: bấm biểu tượng con mắt để hiện. Đây là mật khẩu, đừng gửi cho ai.
+
+Không thấy app hoặc không mở được trang này? Nhờ admin Lark của công ty gửi hai mã cho bạn.
+
+**Nhập vào Terminal**
+
+1. Mở thêm **một cửa sổ Terminal mới** như Bước 1 (đừng gõ vào khung chat với Claude).
+2. Dán lệnh này rồi nhấn `Enter`:
+   ```bash
+   lark-cli config init
+   ```
+3. Làm theo từng màn hình, dùng phím mũi tên `↑` `↓` để chọn:
+
+   | Màn hình hiện | Bạn làm |
+   |---------------|---------|
+   | `Language / 语言` | Chọn **English**, `Enter` |
+   | `Select action` | Chọn **Enter app credentials yourself**, `Enter` |
+   | `App ID` | Dán App ID, `Enter` |
+   | `App Secret` | Dán App Secret (chỉ hiện dấu `*`), `Enter` |
+   | `Platform` | Chọn **Lark** hoặc **Feishu**, `Enter` |
+
+4. Thấy `App configured!` là xong. Quay lại Claude Code, nhắn: *"Tôi nhập App ID xong rồi, làm tiếp bước đăng nhập giúp tôi."*
+
+<a id="mat-khau"></a>
+### 🔐 Máy hỏi mật khẩu thì gõ gì?
+
+| Bạn thấy | Gõ mật khẩu nào |
+|----------|-----------------|
+| Mac: `Password:` | Mật khẩu mở máy Mac |
+| Ubuntu trên Windows: `[sudo] password for …` | Mật khẩu Ubuntu bạn đặt ở Bước 1, không phải mật khẩu Windows |
+
+Gõ trong cửa sổ Terminal, đừng gõ vào khung chat với Claude. Lúc gõ màn hình không hiện gì, đó là bình thường: cứ gõ xong rồi nhấn `Enter`.
 
 ---
 
@@ -95,28 +237,9 @@ Pull repo https://github.com/nixthinh-bit/lark-cli-onboarding giúp tôi, rồi 
 | Lark đòi đăng nhập lại sau hơn một tuần không dùng | Bình thường. Nói *"Đăng nhập Lark bằng QR"* |
 | Cứ khoảng 2 giờ lại phải đăng nhập | Nói với Claude: *"Kiểm tra vì sao Lark không tự gia hạn đăng nhập"*. Thường là app thiếu một cài đặt, Claude sẽ chỉ chỗ bật |
 | Báo thiếu quyền | Gửi thông báo đó cho Claude. Có thể cần admin duyệt |
-| Máy Mac báo chưa có Homebrew | Vào [brew.sh](https://brew.sh), copy lệnh cài, dán vào Terminal, rồi nói Claude làm tiếp |
+| Máy Mac báo chưa có Homebrew | Mở [brew.sh](https://brew.sh), copy lệnh ở ô **Install Homebrew**, dán vào một cửa sổ Terminal mới, nhấn `Enter` và [nhập mật khẩu Mac](#mat-khau). Xong thì nói Claude làm tiếp |
+| Claude hỏi App ID và App Secret | Xem [cách lấy App ID](#app-id) |
 | Muốn gỡ | Nói *"Gỡ lark-cli-onboarding giúp tôi"* |
-
-<a id="terminal"></a>
-<details>
-<summary>📖 Cách mở Terminal, dùng Windows và gõ mật khẩu nào (bấm để xem)</summary>
-
-**Trên macOS**
-1. Nhấn `Cmd (⌘)` + `Space` → gõ `Terminal` → Enter. (Hoặc: Finder → Applications → Utilities → Terminal.)
-2. **Dán lệnh** được đưa (vd lệnh cài Homebrew copy từ [brew.sh](https://brew.sh)) bằng `Cmd + V` → Enter.
-3. Khi thấy dòng `Password:` → gõ **mật khẩu đăng nhập máy Mac** (mật khẩu bạn dùng để mở máy / cài ứng dụng). **Gõ sẽ không hiện gì** — cứ gõ xong rồi Enter. Nếu nó nói `Press RETURN to continue` thì bấm Enter.
-
-**Trên Windows**
-> ⚠️ Bộ này chạy trên **WSL (Ubuntu)** — **không** chạy trên PowerShell/CMD thuần (không có bash/apt). Người dùng Windows hãy cài WSL trước rồi làm mọi bước bên trong Ubuntu.
-- Claude Code chạy qua **WSL (Ubuntu)**. Mở **Start** → gõ `Ubuntu` (hoặc `WSL`) → Enter. *(Chưa có WSL? Mở **PowerShell** bằng chuột phải → "Run as administrator" → chạy `wsl --install` → khởi động lại máy, đặt username + mật khẩu cho Ubuntu khi được hỏi.)*
-- **Dán lệnh** Linux (vd `sudo apt-get update && sudo apt-get install -y nodejs npm python3`) → Enter. *(Dán trong terminal Windows: chuột phải hoặc `Ctrl + Shift + V`.)*
-- Khi thấy `[sudo] password for <tên>:` → gõ **mật khẩu người dùng Ubuntu/WSL** (cái bạn đặt lần đầu mở Ubuntu) — **KHÔNG phải** mật khẩu đăng nhập Windows. Gõ cũng không hiện chữ.
-- Windows **không có Homebrew** — mọi thứ cài trong Ubuntu bằng `apt` như trên.
-
-> Dù Mac hay Windows: mật khẩu này gõ **thẳng vào Terminal**, không bao giờ dán vào khung chat với Claude.
-
-</details>
 
 ---
 

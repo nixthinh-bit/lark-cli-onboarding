@@ -142,7 +142,7 @@ The App ID/Secret are the "username/password" that lets the CLI talk to Lark. Wa
    - **App ID** — starts with `cli_...`, safe-ish to share.
    - **App Secret** — click the eye/**Reveal** to show it. **This is a password.**
 5. Still on that page, open **Security Settings** (`…/app/<App ID>/safe`) and **turn ON "Refresh user_access_token"**, then **create and publish a new app version**. The toggle does nothing until a version containing it is published. Without both, Lark issues no refresh_token, whatever scopes are requested, and you'd have to log in again every ~2 hours.
-6. **Copy both values and paste them into this chat.** I'll load them into the CLI for you.
+6. **Enter both values in your own Terminal** (recommended, so the secret stays out of this chat): run `lark-cli config init`, choose **English** → **Enter app credentials yourself**, then fill in App ID, App Secret and Platform. Tell me when it says `App configured!`. If that's a hurdle, paste both here and I'll load them for you.
 
 > ⚠️ The App Secret is a password. On macOS the CLI keeps it encrypted under `~/Library/Application Support/lark-cli/`, with the encryption key in your **login Keychain**, and `~/.lark-cli/config.json` stores only a reference to it (`"appSecret": {"source": "keychain", "id": "appsecret:cli_…"}`), never the value. On Linux/WSL it goes into an encrypted file under `~/.local/share/lark-cli/`, next to its key, readable only by your user. Either way I will **never** print it back to you, put it in logs, or save it to memory. If you accidentally paste it somewhere public, rotate it in the console.
 
@@ -151,7 +151,7 @@ The App ID/Secret are the "username/password" that lets the CLI talk to Lark. Wa
 > - This is an **out-of-your-hands wait** — a human on the admin side must click approve. Set that expectation; don't loop retrying `auth login`. Pause setup and have the user come back once the admin confirms.
 > - If Step 4 or a later command errors with a permissions problem, the CLI prints a **`console_url`** — hand that to the admin to enable the missing scope. (If the user *is* the admin, they can self-approve and continue immediately.)
 
-**As the AI agent:** wait for the user to paste both values before running the command below. Do not proceed with placeholders.
+**As the AI agent:** if the user entered them in Terminal, confirm with `lark-cli config show` and go to Step 4. Otherwise wait for the user to paste both values before running the command below. Do not proceed with placeholders.
 
 ### Load the credentials (no ugly interactive prompt)
 
