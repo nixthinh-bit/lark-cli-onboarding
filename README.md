@@ -1,40 +1,106 @@
-# lark-cli-onboarding
+# Connect Claude to Lark
 
 **English** | [Tiếng Việt](./README.vi.md)
 
-> **Paste one sentence into Claude Code → follow the prompts → control Lark/Feishu by talking.**
+> Tell Claude what you need in plain words, and it does the work in Lark/Feishu for you. No coding required.
 
 ![status](https://img.shields.io/badge/status-active-brightgreen)
-![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-blue)
+![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20(WSL)-blue)
 ![license](https://img.shields.io/badge/license-MIT-yellow)
 
-This kit lets [Claude Code](https://claude.com/claude-code) drive your **Lark/Feishu** workspace — read mail, summarize meetings, manage tasks, send messages, create docs, work with Base — in natural language, right in your terminal. It bundles the setup + login + **automatic token refresh** so you're not logging in every 2 hours. Use it at least once a week and you won't see a login screen at all; after about 7 idle days, Lark asks for one fresh approval.
+**Contents:** [Why connect](#why) · [What you can do](#what) · [What you need](#need) · [How to install](#install) · [If something goes wrong](#help) · [Technical details](#tech)
 
 ---
 
-## ✅ Prepare first (5 minutes)
+<a id="why"></a>
+## 1. Why connect them?
 
-Only **2 things are truly required** — Claude installs the rest (Node.js, python3) for you, right in the terminal:
+Normally, to get Claude's help with something in Lark, you open Lark, copy the content, paste it into Claude, then copy the result back. Once connected, Claude reads and writes in Lark itself, and you just say what you want.
 
-| # | You need | Notes |
-|---|----------|-------|
-| 1 | **Claude Pro (or higher) + Claude Code installed** | Claude Code is a terminal CLI — [install it here](https://claude.com/claude-code). Sign in with your Claude Pro account. |
-| 2 | **A Feishu/Lark app** (usually nothing to prepare) | Claude can **register one for you** during setup, so the App Secret never has to be copied by hand or pasted into a chat. Two cases still involve an admin: your org blocks self-registered apps, or the team **already has** an app, in which case ask an admin for the **App ID + App Secret**. ⚠️ Some tenants also require an admin to **approve/enable** an app and its scopes before login works; others approve automatically. Claude tells you which case you're in and walks you through **exactly what to click**. Manual route, if you'd rather: Lark (intl): **[→ Create custom app (open.larksuite.com)](https://open.larksuite.com/app)** · Feishu (CN): **[→ Create custom app (open.feishu.cn)](https://open.feishu.cn/app)** |
-| 3 | *(recommended)* **Your phone signed into the Lark/Feishu app** | So you can **scan a QR** to approve login in ~10s. No phone? Fine — just click the login link on your computer. |
+```mermaid
+flowchart LR
+    A["You<br/>say what you need"] --> B["Claude Code<br/>works out the steps"]
+    B --> C["Lark CLI<br/>Lark's official bridge"]
+    C --> D["Your Lark<br/>mail, calendar, docs, Base"]
+    D -. "result" .-> A
+```
 
-**Node.js ≥ 18 & python3:** no need to pre-install. `install.sh` detects what's missing and installs it via Homebrew (macOS) / apt / dnf. **No Homebrew on your Mac?** Go to **[brew.sh](https://brew.sh)** → click the copy button (📋) on the *"Install Homebrew"* command box → paste it into the terminal and press Enter → type your **Mac password** (nothing shows as you type — that's normal) → then re-run. Claude can do this step for you too.
+**What is a CLI?** A small program, made by Lark itself, that takes typed commands instead of clicks. Claude types them for you, so there are no commands to learn.
 
-> ⚠️ The App Secret is a password. Keep it on your machine only — never paste it into public chats or logs. Claude won't print it back or save it to memory.
+**What does this kit add?** It installs everything needed, walks you through login, and keeps the connection alive so you don't have to log in again every 2 hours.
 
-### What you'll see during setup (for non-technical users)
+---
 
-- **Permission pop-ups** to run a command → click **Allow once**. These commands only install things — nothing gets deleted, nothing costs money.
-- Claude creates a dedicated folder **`~/Downloads/Claude x Lark`** and works inside it to keep things tidy.
-- **If a step asks for your Mac password** (only when installing Homebrew): type it **directly into your own Terminal window** — **never** paste it into the chat with Claude. It stays on your machine; Claude never sees it. Note: **the password is invisible as you type** (no dots/asterisks) — it's not frozen, just type and press Enter. Password steps you **run yourself in Terminal**; Claude can't do them for you (its terminal can't receive the password prompt).
-- Near the end there's **one manual step**: click the login link (or scan the QR with your phone) to approve access. Then you're live.
+<a id="what"></a>
+## 2. What can you do once connected?
 
+| Area | You can say |
+|------|-------------|
+| 📅 Calendar | *"What's on my calendar today?"* |
+| 📧 Mail | *"Summarize my unread emails."* |
+| 📄 Docs | *"Create a doc called 'Weekly Plan' with 3 bullet points."* |
+| 📊 Base | *"Add a new customer row to this Base."* |
+| ✅ Tasks | *"List my tasks that are due soon."* |
+| 💬 Messages | *"Draft a meeting reminder for the project group and show me first."* |
+
+Claude uses your own permissions, so it only sees what you can see in Lark. It can make mistakes: read carefully before you let it send, change or delete anything.
+
+---
+
+<a id="need"></a>
+## 3. What do you need?
+
+- [ ] **A paid Claude account** (Pro or higher) with **Claude Code installed**: [install it here](https://claude.com/claude-code)
+- [ ] **A working Lark or Feishu account**
+- [ ] **A Mac, Linux, or Windows computer with WSL** ([how on Windows?](#terminal))
+- [ ] *(Recommended)* **Your phone signed in to Lark**, to scan a QR code
+
+**Do you need an admin?** Usually not. You do if your company blocks self-made apps, requires app approval, or your team already shares an app. Claude tells you if that happens and what to ask for.
+
+---
+
+<a id="install"></a>
+## 4. How to install
+
+```mermaid
+flowchart LR
+    S1["1. Paste one sentence<br/>into Claude Code"] --> S2["2. Click allow<br/>when asked"]
+    S2 --> S3["3. Approve in Lark<br/>click a link or scan a QR"]
+    S3 --> S4["4. Restart<br/>Claude Code"]
+```
+
+**Step 1.** Open Claude Code, paste this and press Enter:
+
+```
+Clone https://github.com/nixthinh-bit/lark-cli-onboarding for me, then connect lark-cli by following its instructions.
+```
+
+**Step 2.** Claude asks before it runs a command. Read it, then click **Allow once**. The setup commands here don't delete data or cost money.
+
+**Step 3.** Claude gives you a link and a QR code. Click the link or scan it with your phone, then approve in Lark. There are usually two approvals: one to create the app, one to log in. By default Claude asks for access to every area of Lark. For less, say so first, for example *"only ask for calendar and docs"*.
+
+**Step 4.** Restart Claude Code, then try: *"What's on my calendar today?"*
+
+> **Worth adding:** Claude will offer to install Lark's official skill pack, which makes it better at Base, docs, mail and more. It applies to every Claude Code project on your computer, so the choice is yours.
+
+> 🔐 **Passwords:** if your computer asks for a password, type it in your own Terminal window, never in the chat with Claude. Nothing shows as you type; that's normal.
+
+---
+
+<a id="help"></a>
+## 5. If something goes wrong
+
+| You see | Do this |
+|---------|---------|
+| Lark asks you to log in after more than a week away | That's normal. Say *"Log in to Lark with a QR code"* |
+| You have to log in about every 2 hours | Tell Claude: *"Check why Lark isn't renewing my login"*. Usually the app is missing a setting, and Claude shows you where to turn it on |
+| A missing-permission message | Send the message to Claude. An admin may need to approve it |
+| Your Mac says Homebrew is missing | Go to [brew.sh](https://brew.sh), copy the install command, paste it into Terminal, then tell Claude to continue |
+| You want to remove it | Say *"Uninstall lark-cli-onboarding for me"* |
+
+<a id="terminal"></a>
 <details>
-<summary>📖 How to open a Terminal & which password to type (click to expand)</summary>
+<summary>📖 How to open a Terminal, use Windows, and which password to type (click to expand)</summary>
 
 **On macOS**
 1. Press `Cmd (⌘)` + `Space` → type `Terminal` → Enter. (Or: Finder → Applications → Utilities → Terminal.)
@@ -54,102 +120,70 @@ Only **2 things are truly required** — Claude installs the rest (Node.js, pyth
 
 ---
 
-## 🚀 Install — just one sentence
+<a id="tech"></a>
+## 6. Technical details
 
-Open **Claude Code** and paste this, then hit Enter:
+You don't need this part to use the kit.
 
+### How it keeps you logged in
+
+Each time Claude Code starts, a check runs in the background. It never opens a browser by itself:
+
+```mermaid
+flowchart TD
+    A["Claude Code starts"] --> B{"Token still valid?<br/>(about 2 hours)"}
+    B -- "Yes" --> OK["Ready to use"]
+    B -- "No" --> C{"Refresh token still valid?<br/>(about 7 days since last renewal)"}
+    C -- "Yes" --> D["Renews by itself"] --> OK
+    C -- "No" --> E["You log in once more"] --> OK
 ```
-Clone https://github.com/nixthinh-bit/lark-cli-onboarding for me, then connect lark-cli by following its instructions.
-```
 
-Claude Code will: install anything missing (Node.js/python via Homebrew/apt) → clone the repo → run `install.sh` (installs the CLI + skill + auto-refresh) → then **guide you step by step**: set up the app (it can register one for you, so there's usually nothing to copy by hand), show a **click-to-open login link** plus a **crisp QR image to scan with your phone**, and verify the connection. You just **follow** its prompts and click **Allow once** when asked.
+For renewal to work, the app must have **Refresh user_access_token** turned on in Security Settings, with a new version published after that.
 
-When it's done, **restart Claude Code** once to load the new skill + hooks.
+### What the kit contains
 
-<details>
-<summary>Manual way (if you prefer running commands yourself)</summary>
+| Part | What it does |
+|------|--------------|
+| `install.sh` | Installs Node.js ≥ 18 and python3 if missing, installs `@larksuite/cli`, copies the skill and scripts, adds 2 `SessionStart` hooks to `~/.claude/settings.json` |
+| `skills/lark-cli-setup/SKILL.md` | The guide Claude follows to walk you through setup and login |
+| `lark-cli-ensure-auth` | Renews your login |
+| `lark-cli-check-update` | Checks for a new CLI version, every 30 days by default |
+| `uninstall.sh` | Removes the kit, keeps your Lark login |
+
+The App Secret and tokens are encrypted and stored on your computer. The App Secret is a password: never post it publicly or commit it to Git.
+
+### Install by command
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nixthinh-bit/lark-cli-onboarding/main/install.sh | bash
+lark-cli config init --new --brand lark   # creates an app in the browser (Feishu: --brand feishu)
+lark-cli auth login --recommend           # asks for every area (narrower: --domain calendar,docs)
+lark-cli calendar +agenda --as user       # try it: today's agenda
 ```
 
-Then log in once:
-```bash
-lark-cli config init --new --brand lark   # registers an app for you in the browser (Feishu: --brand feishu)
-lark-cli auth login --recommend           # approve access, all Lark domains (narrower: --domain calendar,docs)
-```
-Uninstall anytime: `./uninstall.sh` (keeps your credentials).
-</details>
+### Updating
 
----
+- `npm i -g @larksuite/cli@latest`: updates the CLI only.
+- `lark-cli update`: updates the CLI and the official skill pack, and installs the pack if you don't have it.
 
-## 💬 Try it
+| Environment variable | Default | Effect |
+|----------------------|---------|--------|
+| `LARK_CLI_AUTO_UPDATE` | `0` | Set `1` to install new versions automatically instead of only being told |
+| `LARK_CLI_UPDATE_INTERVAL_DAYS` | `30` | Days between checks |
 
-After setup, just talk naturally in Claude Code — it types `lark-cli` for you:
-
-> *"What do I have to do today?"*
-> *"Summarize my unread emails."*
-> *"Create a doc called 'Weekly Plan' with 3 bullet points."*
-> *"Log into Lark with a QR code."* (when you need to re-auth)
-
-Prefer the raw CLI:
-```bash
-lark-cli contact +get-user --as user     # your own info
-lark-cli calendar +agenda  --as user      # today's agenda
-```
-> Syntax: shortcuts use a `+` prefix (e.g. `contact +get-user`).
-
----
-
-## 🔄 Token & auto-update
-
-The installer wires two `SessionStart` hooks into `~/.claude/settings.json` (they run each time Claude Code starts):
-
-- **Keeps the token fresh** — `lark-cli-ensure-auth --quiet` silently refreshes via the refresh_token and **never opens a browser**. The Lark token (~2h) is fully separate from your Claude quota. The refresh_token itself rolls on a ~7 day window, so going a week or more without opening Claude Code costs you one approval, nothing more.
-- **Nudges CLI updates (every 30 days by default)** — `lark-cli-check-update --quiet` compares your installed version against the latest on npm. Between checks it exits instantly with **no network call**, so it never slows a session down.
-
-Tune it with environment variables (set in `~/.zshrc` or `~/.bashrc`):
-
-| Variable | Default | Effect |
-|----------|---------|--------|
-| `LARK_CLI_AUTO_UPDATE` | `0` (notify only) | Set `1` to **auto-install** a newer version when one exists, instead of only notifying. If you have the official skill pack, it is updated too. |
-| `LARK_CLI_UPDATE_INTERVAL_DAYS` | `30` | Change the check interval (e.g. `7` = weekly). |
-
-Update manually anytime: `npm i -g @larksuite/cli@latest` (CLI only), or **`lark-cli update`**, which updates the CLI **and** the official skill pack below, installing the pack if you don't have it.
-
----
-
-## 🧩 The official Lark skill pack (optional, recommended)
-
-`@larksuite/cli` ships **~25 official agent skills** (`lark-base`, `lark-doc`, `lark-sheets`, `lark-mail`, `lark-calendar`, `lark-im`, `lark-drive`, `lark-task`, `lark-wiki`…) — these are what let Claude actually **operate** Lark, not just authenticate. This repo deliberately **doesn't install them for you** (they live in `~/.claude/skills` **globally**, affecting every project) — your call:
+### Lark's official skill pack
 
 ```bash
-npx skills add larksuite/cli -g -y      # install, then restart Claude Code
-npx skills ls -g                         # see what's installed
+npx skills add larksuite/cli -g -y   # installs about 25 skills, then restart Claude Code
+npx skills ls -g                     # see what's installed
 ```
 
-> Claude Code will also **offer** this during onboarding. Positioning: this repo handles **auto prerequisites + token auto-refresh + no-code onboarding**; the official pack handles **operating Base/Docs/Mail…** — they complement each other.
+### Contributing
 
----
+Issues and PRs are welcome. Never commit App Secrets, tokens or internal paths. Check syntax after editing:
 
-## 🤝 Contributing & structure
-
-Issues/PRs welcome. The repo is deliberately small and easy to fork.
-
-```
-lark-cli-onboarding/
-├── install.sh          # idempotent bootstrap (npm + copy skill/helper + merge hook)
-├── uninstall.sh        # clean removal, keeps credentials
-└── skills/lark-cli-setup/
-    ├── SKILL.md        # Claude Code reads this to guide setup & login
-    └── scripts/
-        ├── lark-cli-ensure-auth    # token auto-refresh (reads .identities.user.tokenStatus)
-        └── lark-cli-check-update   # periodic CLI update notifier / auto-updater
-```
-
-**Never** commit credentials, App Secrets, tokens, or internal infra paths. After editing, syntax-check:
 ```bash
-bash -n install.sh uninstall.sh skills/lark-cli-setup/scripts/*
+for f in install.sh uninstall.sh skills/lark-cli-setup/scripts/*; do bash -n "$f"; done
 ```
 
 ## License
